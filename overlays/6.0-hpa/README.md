@@ -9,9 +9,9 @@ replicas, a maximum of 8, and a 50% average CPU-utilization target. Configure
 scale-up to allow a 100% increase every 15 seconds and scale-down to allow a
 50% decrease every 15 seconds after a 60-second stabilization window.
 
-**Let the HPA own the replica count.** The API Deployment from 4.1 starts with `replicas: 1`.
+**Let the HPA own the replica count.** The API Deployment from 4.1 defaults to one replica.
 From this stage on, the HPA decides how many API Pods run: it starts from its minimum and grows on
-demand. So this overlay must remove `spec.replicas` from the API Deployment. Leaving the field out
+demand. So this overlay must leave `spec.replicas` absent from the API Deployment. If an earlier manifest sets it explicitly, remove it. Leaving the field out
 of a patch isn't enough, because Kustomize patches merge and don't delete. If the field stays, every
 `kubectl apply -k` resets the API to 1 Pod and the HPA immediately scales it back up, so Pods are
 killed and recreated on each apply. Hint: a `patches:` entry with a `target:` (the API Deployment)
@@ -64,3 +64,11 @@ your Helm release.
 through the Gateway. Would the same test work through the Gateway (`/api/v1/todos`)? Which address
 would the Job Pods use (can they resolve `todolist.bennyro.local`?), what would the Gateway change
 on the way, and would the HPA react the same way? Which other component would carry part of the load?
+
+## Local validation settings
+
+The API uses CPU request `50m`, CPU limit `100m`, memory request `64Mi`, and memory limit `128Mi`. The web UI uses CPU request `20m` and CPU limit `100m` with memory request `128Mi` and memory limit `256Mi`. The CPU limit and initial request follow the classroom HPA example. Local validation increased the API request from `20m` to `50m`, making the HPA target `25m` per API Pod at 50% utilization. This reduces sensitivity to small CPU fluctuations while testing scale-down.
+
+Enable Metrics Server with `minikube addons enable metrics-server`. In this Minikube environment, the addon initially sampled every 60 seconds and the observed return to two replicas took about 170 seconds after the load Job completed. Set the existing `--metric-resolution` argument to `15s` in `kube-system/deployment/metrics-server` for the course timing check. The HPA retains the scaling policies specified above.
+
+The API Deployment already omits `spec.replicas`, so this overlay preserves HPA ownership without a removal patch. The load Job is run separately from Kustomize.
