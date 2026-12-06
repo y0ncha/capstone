@@ -1,0 +1,14 @@
+.git/
+**/.env
+**/.env.*
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/.kube/
+**/kubeconfig
+**/kubeconfig.*
+**/.docker/
+**/.npmrc
+**/.netrc
+**/local-secrets/

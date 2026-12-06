@@ -5,3 +5,12 @@
 *.key
 *.pem
 tls.crt
+*.p12
+*.pfx
+.kube/
+kubeconfig
+kubeconfig.*
+.docker/
+.npmrc
+.netrc
+local-secrets/
