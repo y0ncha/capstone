@@ -37,3 +37,11 @@ Run it by hand first: `kubectl -n todolist exec mariadb-0 -- healthcheck.sh <tes
 - If a test fails with an access error, your volume was initialized by an older image without
   the healthcheck user: set `MARIADB_AUTO_UPGRADE=1` on the container once, or start from a
   fresh PVC.
+
+## Probe choices in this implementation
+
+MariaDB startup and readiness use `healthcheck.sh --connect --innodb_initialized`. Startup allows up to 60 attempts at 5-second intervals for database initialization. Readiness checks every 5 seconds and fails after 3 unsuccessful attempts. Both use a 3-second timeout.
+
+MariaDB liveness uses `healthcheck.sh --connect` every 20 seconds with a 3-second timeout and 3 failures allowed. The startup probe gates readiness and liveness. The image supplies the healthcheck account configuration on the existing volume, so these commands contain no database password.
+
+For readiness validation, record API Pod identities and restart counts, the database PVC identity, and current tasks. Scale MariaDB to zero, confirm the API Pods become unready and leave Service traffic without container restarts, then restore MariaDB to one replica. Always restore the database if a check fails. Confirm API readiness, HTTPS access, and the original data recover using the same PVC.
