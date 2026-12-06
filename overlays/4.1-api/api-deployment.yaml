@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todolist-api
+  namespace: todolist
+spec:
+  selector:
+    matchLabels:
+      app: todolist
+      tier: api
+  template:
+    metadata:
+      labels:
+        app: todolist
+        tier: api
+    spec:
+      containers:
+        - name: todolist-api
+          image: ghcr.io/y0ncha/todolist-api:1.0
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: todolist-config
+          env:
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: todolist-db-secret
+                  key: MYSQL_ROOT_PASSWORD

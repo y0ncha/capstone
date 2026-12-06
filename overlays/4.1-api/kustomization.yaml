@@ -3,7 +3,8 @@ kind: Kustomization
 
 resources:
   - ../4.0-data
-  # TODO: add your todolist-api Deployment and Service files here
+  - api-deployment.yaml
+  - api-service.yaml
 
 # Runs the workloads as the todolist ServiceAccount (image-pull Secret), see the component.
 components:
