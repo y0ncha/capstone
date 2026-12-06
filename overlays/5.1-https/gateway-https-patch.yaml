@@ -1,0 +1,19 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: todolist
+  namespace: todolist
+spec:
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: todolist.y0ncha.local
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: todolist.y0ncha.local
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: todolist-tls-secret
