@@ -4,7 +4,8 @@ kind: Kustomization
 resources:
   - ../4.1-api
   - cm.yaml          # todolist-nuxt-config (see the comment in it)
-  # TODO: add your todolist-nuxt Deployment and Service files here
+  - webui-deployment.yaml
+  - webui-service.yaml
 
 # Runs the workloads as the todolist ServiceAccount (image-pull Secret), see the component.
 components:
