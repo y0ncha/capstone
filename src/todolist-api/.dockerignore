@@ -1,4 +1,5 @@
 .git/
+**/AGENTS.md
 **/.env
 **/.env.*
 **/*.key
